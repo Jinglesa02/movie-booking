@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineBook — Architecture Presentation</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --border: #1f2937;
+      --accent: #f59e0b;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --red: #f43f5e;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px;
+      background: rgba(9, 13, 22, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; color: var(--accent); }
+    .controls { display: flex; gap: 10px; align-items: center; }
+    button {
+      background: #1f2937;
+      color: var(--text);
+      border: 1px solid #374151;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #090d16; border-color: var(--accent); }
+    .deck { max-width: 1040px; margin: 28px auto 60px; padding: 0 20px; }
+    .slide {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 40px;
+      min-height: 540px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .slide.active { display: block; }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1, h2 { margin: 0 0 18px; line-height: 1.2; }
+    h1 { font-size: 2.2rem; }
+    h2 { font-size: 1.65rem; }
+    p { color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+    .box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .box h3 { margin: 0 0 8px; font-size: 1rem; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    code {
+      background: #0b1220;
+      border: 1px solid #1f2937;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      color: #fde68a;
+    }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 22px 0;
+    }
+    .node {
+      background: #0b1220;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .arrow { color: var(--accent); font-weight: 900; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .b-green { background: rgba(16, 185, 129, 0.18); color: var(--green); }
+    .b-amber { background: rgba(245, 158, 11, 0.18); color: var(--accent); }
+    .b-red { background: rgba(244, 63, 94, 0.18); color: var(--red); }
+    .b-blue { background: rgba(56, 189, 248, 0.18); color: var(--blue); }
+    ul { padding-left: 20px; color: #d1d5db; }
+    li { margin-bottom: 8px; }
+    @media print {
+      .topbar { display: none; }
+      .slide { display: block !important; page-break-after: always; margin-bottom: 24px; box-shadow: none; }
+      body { background: #fff; color: #111; }
+      .slide, .box, .node { background: #fff; color: #111; border-color: #ccc; }
+      p, li { color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CineBook Architecture Deck</div>
+    <div class="controls">
+      <span id="counter" style="font-size:0.85rem;color:#9ca3af;">Slide 1 / 8</span>
+      <button onclick="prevSlide()">← Prev</button>
+      <button onclick="nextSlide()" class="primary">Next →</button>
+      <button onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="deck">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <span class="tag">Slide 1 • Overview</span>
+      <h1>Movie Ticket Booking System (CineBook)</h1>
+      <p>Full-stack web upgrade of the C++ console program (<code>Movie</code>, <code>Customer</code>, <code>Ticket</code>) built across 6 phases.</p>
+      <div class="flow">
+        <div class="node">React + Vite + Tailwind<br><small style="color:#9ca3af">Port 5173</small></div>
+        <span class="arrow">→</span>
+        <div class="node">Node.js + Express REST API<br><small style="color:#9ca3af">Port 5001</small></div>
+        <span class="arrow">→</span>
+        <div class="node">PostgreSQL Database<br><small style="color:#9ca3af">9 Relational Tables</small></div>
+      </div>
+      <div class="grid-3">
+        <div class="box"><h3>Validation & Auth</h3><p>Zod request schemas, <code>bcryptjs</code> password hashing, and JWT Bearer tokens.</p></div>
+        <div class="box"><h3>Concurrency Safe</h3><p>5-minute seat locks + PostgreSQL transactions with <code>SELECT ... FOR UPDATE</code>.</p></div>
+        <div class="box"><h3>Deploy Ready</h3><p><code>render.yaml</code> blueprint for Render DB + API + Static Frontend & GitHub.</p></div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <span class="tag">Slide 2 • C++ Upgrade</span>
+      <h2>Mapping C++ Classes to Web & SQL</h2>
+      <table>
+        <thead><tr><th>C++ Console Code</th><th>Database / Backend Equivalent</th><th>HTTP / Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><code>class Movie</code> (title, totalSeats, price)</td><td><code>movies</code> + <code>shows</code> + <code>screens</code> + <code>theatres</code></td><td><code>GET /api/movies</code>, <code>/api/movies/:id/shows</code></td></tr>
+          <tr><td><code>vector&lt;bool&gt; seatAvailable</code></td><td><code>seats</code> table (<code>AVAILABLE</code> / <code>LOCKED</code> / <code>BOOKED</code>)</td><td><code>GET /api/shows/:id/seats</code></td></tr>
+          <tr><td><code>class Customer</code> (name, phone)</td><td><code>users</code> + <code>bookings</code> customer fields</td><td>JWT auth + checkout form</td></tr>
+          <tr><td><code>class Ticket</code> (seats × price)</td><td><code>bookings</code> + <code>booking_seats</code> + <code>payments</code></td><td>Server-computed total in <code>POST /api/bookings</code></td></tr>
+          <tr><td><code>throw "Invalid seat number!"</code></td><td><code>AppError(400)</code></td><td><span class="badge b-amber">HTTP 400 Bad Request</span></td></tr>
+          <tr><td><code>throw "Seat is already booked!"</code></td><td><code>AppError(409)</code> + unique constraints</td><td><span class="badge b-red">HTTP 409 Conflict</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <span class="tag">Slide 3 • Database Layer</span>
+      <h2>PostgreSQL Schema (9 Tables) & Seed Data</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Core Tables (<code>database/schema.sql</code>)</h3>
+          <ul>
+            <li><code>users</code> — registered customers & admins</li>
+            <li><code>movies</code> — catalog metadata, capacity & price</li>
+            <li><code>theatres</code> &amp; <code>screens</code> — venue & screen capacities</li>
+            <li><code>shows</code> — movie + screen + showtime</li>
+            <li><code>seats</code> — <code>UNIQUE (show_id, seat_number)</code></li>
+            <li><code>bookings</code> &amp; <code>booking_seats</code> — active unique index</li>
+            <li><code>payments</code> — mock payment & refund status</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Seeded Movies (<code>database/seed.sql</code>)</h3>
+          <table>
+            <thead><tr><th>Movie</th><th>Seats</th><th>Price</th></tr></thead>
+            <tbody>
+              <tr><td>F1: The Movie</td><td>26</td><td>₹150</td></tr>
+              <tr><td>Avengers: DoomsDay</td><td>38</td><td>₹250</td></tr>
+              <tr><td>The Odyssey</td><td>30</td><td>₹200</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:12px;font-size:0.85rem;">Demo Admin: <code>admin@cinebook.com</code> / <code>Admin@123</code><br>Demo Customer: <code>user@cinebook.com</code> / <code>User@123</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <span class="tag">Slide 4 • Backend Architecture</span>
+      <h2>Layered Express Structure (<code>server/src/</code>)</h2>
+      <div class="flow">
+        <div class="node">Routes<br><small style="color:#9ca3af">Zod + Auth middleware</small></div>
+        <span class="arrow">→</span>
+        <div class="node">Controllers<br><small style="color:#9ca3af">HTTP Req/Res</small></div>
+        <span class="arrow">→</span>
+        <div class="node">Services<br><small style="color:#9ca3af">Transactions & Rules</small></div>
+        <span class="arrow">→</span>
+        <div class="node">Repositories<br><small style="color:#9ca3af">SQL Queries</small></div>
+      </div>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Middleware & Jobs</h3>
+          <ul>
+            <li><code>validate.js</code> — Zod validation on params, query, body</li>
+            <li><code>auth.js</code> — <code>optionalAuth</code>, <code>requireAuth</code>, <code>requireAdmin</code></li>
+            <li><code>errorHandler.js</code> — Uniform JSON error responses</li>
+            <li><code>seatLockCleanup.js</code> — Releases expired locks every 30s</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Dev & Production DB</h3>
+          <ul>
+            <li>Production uses <code>pg.Pool</code> with SSL over <code>DATABASE_URL</code></li>
+            <li><code>npm run db:init</code> applies <code>schema.sql</code> &amp; <code>seed.sql</code></li>
+            <li>Local dev falls back to embedded PGlite if Postgres isn't installed</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <span class="tag">Slide 5 • Critical Booking Flow</span>
+      <h2>How Double Booking Is Made Impossible</h2>
+      <ol style="color:#d1d5db;line-height:1.8;">
+        <li><strong>Lock Seats (<code>POST /api/shows/:id/lock-seats</code>)</strong>: Inside a transaction, expired locks are cleared, target rows are locked with <code>FOR UPDATE</code>, and seats are held for <strong>5 minutes</strong> with a unique <code>lockToken</code>.</li>
+        <li><strong>Confirm Booking (<code>POST /api/bookings</code>)</strong>: Inside one transaction, seats are re-locked in ascending order, verified against <code>BOOKED</code> / other users' locks (<code>409</code> on conflict, <code>400</code> on invalid seat), and total is computed on the server (<code>seats × price</code>).</li>
+        <li><strong>Database Safeguards</strong>: <code>uq_show_seat_number</code> on <code>seats</code> plus partial unique index <code>uq_active_booking_seat</code> on <code>booking_seats (show_id, seat_number) WHERE is_active = TRUE</code>.</li>
+        <li><strong>Cancel Booking (<code>DELETE /api/bookings/:id</code>)</strong>: Releases seats back to <code>AVAILABLE</code>, marks <code>booking_seats.is_active = FALSE</code>, and refunds the payment.</li>
+      </ol>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <span class="tag">Slide 6 • API Endpoints</span>
+      <h2>REST API Surface</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Customer Endpoints</h3>
+          <ul>
+            <li><code>GET /api/movies</code> &amp; <code>/api/movies/:id</code></li>
+            <li><code>GET /api/movies/:id/shows</code></li>
+            <li><code>GET /api/shows/:id/seats</code></li>
+            <li><code>POST /api/shows/:id/lock-seats</code></li>
+            <li><code>POST /api/bookings</code></li>
+            <li><code>GET /api/bookings/me</code> &amp; <code>DELETE /api/bookings/:id</code></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Auth &amp; Admin Endpoints</h3>
+          <ul>
+            <li><code>POST /api/auth/register</code> &amp; <code>/api/auth/login</code></li>
+            <li><code>GET /api/auth/me</code></li>
+            <li><code>POST / PUT / DELETE /api/movies</code> <span class="badge b-blue">Admin</span></li>
+            <li><code>POST / DELETE /api/shows</code> <span class="badge b-blue">Admin</span></li>
+            <li><code>GET /api/admin/screens</code> &amp; <code>/api/admin/bookings</code> <span class="badge b-blue">Admin</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <span class="tag">Slide 7 • Frontend Experience</span>
+      <h2>React + Vite Pages (<code>client/src/pages/</code>)</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Customer Flow</h3>
+          <ul>
+            <li><code>/</code> — <code>HomePage</code> (movie cards &amp; pricing)</li>
+            <li><code>/movies/:id</code> — <code>MovieDetailsPage</code> (showtimes)</li>
+            <li><code>/shows/:id/seats</code> — <code>SeatSelectionPage</code> (color-coded seat map)</li>
+            <li><code>/checkout</code> — <code>CheckoutPage</code> (5-minute timer &amp; mock payment)</li>
+            <li><code>/confirmation/:id</code> — Printable ticket card</li>
+            <li><code>/my-bookings</code> — View &amp; cancel tickets</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Auth &amp; Admin</h3>
+          <ul>
+            <li><code>/login</code> — <code>LoginRegisterPage</code> (JWT persisted in <code>localStorage</code>)</li>
+            <li><code>/admin</code> — <code>AdminDashboardPage</code>:
+              <ul>
+                <li>Add, Edit, Delete Movies</li>
+                <li>Schedule Shows (auto-generates seats)</li>
+                <li>View All Customer Bookings</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <span class="tag">Slide 8 • Verification &amp; Deployment</span>
+      <h2>Testing, GitHub &amp; Render Blueprint</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Automated Tests (<code>npm test</code>)</h3>
+          <ul>
+            <li><code>bookingService.test.js</code> — 5-minute lock, 400 invalid seat, 409 double booking, concurrent race, cancel refund</li>
+            <li><code>authService.test.js</code> — bcrypt hashing, duplicate email 409, JWT &amp; 401</li>
+            <li><code>integration.test.js</code> — Full SQL + Express end-to-end flow</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Deploy via <code>render.yaml</code></h3>
+          <ul>
+            <li><code>movie-booking-db</code> — Managed PostgreSQL</li>
+            <li><code>movie-booking-api</code> — Node web service (<code>npm run db:init &amp;&amp; npm start</code>)</li>
+            <li><code>movie-booking-client</code> — Static Vite build with SPA rewrite</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    let idx = 0;
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = `Slide ${idx + 1} / ${slides.length}`;
+    }
+    function nextSlide() { idx = (idx + 1) % slides.length; render(); }
+    function prevSlide() { idx = (idx - 1 + slides.length) % slides.length; render(); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>
