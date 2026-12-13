@@ -2,6 +2,12 @@
 
 Full-stack web application upgrading a C++ console ticket booking program (`Movie`, `Customer`, `Ticket`) into a modern web app with React, Node.js/Express, and PostgreSQL.
 
+## Live Deployment (Render)
+
+- **Live Web App**: [https://movie-booking-client-me1p.onrender.com](https://movie-booking-client-me1p.onrender.com)
+- **Live REST API**: [https://movie-booking-api-7mt4.onrender.com](https://movie-booking-api-7mt4.onrender.com) ([Health Check](https://movie-booking-api-7mt4.onrender.com/api/health))
+- **Architecture Guide**: [ARCHITECTURE.md](./ARCHITECTURE.md) | [ARCHITECTURE_SLIDES.html](./ARCHITECTURE_SLIDES.html)
+
 ## Folder Structure
 
 ```text
